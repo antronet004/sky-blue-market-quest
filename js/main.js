@@ -49,9 +49,9 @@
     UI.say(root, [
       { who: 'sky', expr: 'happy', text: 'Hi! I am Sky Blue, and this is Market Quest. Together we will explore the stock market, one district at a time.' },
       { who: 'sky', expr: 'thinking', text: 'Quick heads up: this is a simulation. The companies are made up, and all the money is pretend Sky Bucks. Real investing is for adults, and I am not a financial advisor!' },
-      { who: 'pearl', expr: 'wise', text: 'The game also learns how YOU play. Start at Beginner with lots of help. As you improve, the questions get trickier and the markets get faster.' },
-      { who: 'sky', expr: 'excited', text: 'Plan the trade, trade the plan. Let us go!' }
-    ], function () { Main.map(); }, { last: 'To the city map ▶' });
+      { who: 'pearl', expr: 'wise', scene: 'desk', text: 'The game also learns how YOU play. Start at Beginner with lots of help. As you improve, the questions get trickier and the markets get faster.' },
+      { who: 'sky', expr: 'excited', scene: 'intro', text: 'Plan the trade, trade the plan. Let us go!' }
+    ], function () { Main.map(); }, { last: 'To the city map ▶', scene: 'intro' });
   }
 
   // ---------- MAP ----------
@@ -122,7 +122,8 @@
     ST.d.finale = true; ST.badge('wiz'); ST.save();
     UI.confetti(300); UI.sfx('win');
     var st = ST.d.stats, root = h('div', { cls: 'screen center' });
-    root.appendChild(h('div', { style: { width: 'min(300px,70vw)', margin: '10px auto' }, html: G.Sky.svg({ expr: 'proud', view: 'full' }) }));
+    var fsc = h('div', { cls: 'sayscene', style: { marginTop: '10px' } }, h('div', { cls: 'sc-layer in', html: G.Scenes.render('finale') }), h('div', { cls: 'sc-cast side-l' }, h('div', { cls: 'sc-char sky on', html: G.Sky.svg({ expr: 'proud' }) }), h('div', { cls: 'sc-char pearl dim', html: G.Sky.pearl('happy') }), h('div', { cls: 'sc-char fomo dim', html: G.Sky.fomo('wise') })));
+    root.appendChild(fsc);
     root.appendChild(h('h1', { text: '👑 Wall Street Wiz' }));
     root.appendChild(h('p', { cls: 'selectable', style: { maxWidth: '560px', margin: '0 auto 12px' }, text: 'Sky Blue earned the title! Fomo the Fox now keeps a journal, uses stops, and has started skipping hype. Grandma Pearl is very proud.' }));
     root.appendChild(h('div', { cls: 'row', style: { justifyContent: 'center', marginBottom: '12px' } },

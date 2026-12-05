@@ -106,7 +106,29 @@
       }
       day.series[sym] = { open: open, px: px, bars: bars };
     });
+    // prior session: separate derived seeds, generated AFTER today so today's path is unchanged
+    syms.forEach(function (sym, si) {
+      var c = G.TICKERS[sym], s = day.series[sym];
+      day.series[sym].prior = M.priorSession(c, s.open, ((o.seed || 1) * 2654435761 + 977 * (si + 1) + 12345) >>> 0, volMult);
+    });
     return day;
+  };
+
+  /** ~390 minute bars that end near `open` (small overnight gap), same volatility character */
+  M.priorSession = function (c, open, seed, volMult) {
+    var r = mulberry(seed), gap = Math.max(-0.018, Math.min(0.018, gauss(r) * c.vol * 0.25));
+    var sigDay = c.vol * volMult, p = 100, bars = [], prevR = 0, t, anchor = 100 * (1 + (r() - 0.5) * 0.02);
+    var drift = c.drift + (r() - 0.5) * 0.0004;
+    for (t = 0; t < N; t++) {
+      var sig = sigDay / Math.sqrt(N) * W[t] * K, z = gauss(r);
+      var ret = drift / N * 40 + 0.004 * Math.log(anchor / p) + sig * z + c.mom * prevR;
+      prevR = sig * z;
+      var p2 = p * Math.exp(ret), wick = Math.abs(gauss(r)) * sig * 0.55;
+      bars.push({ o: p, c: p2, h: Math.max(p, p2) * (1 + wick * (0.4 + r())), l: Math.min(p, p2) * (1 - wick * (0.4 + r())), v: Math.round(c.v0 / 20 * W[t] * (0.6 + r() * 0.8) * (1 + 6 * Math.abs(z) / 3)) });
+      p = p2;
+    }
+    var f = (open / (1 + gap)) / p;
+    return bars.map(function (b) { return { o: b.o * f, h: b.h * f, l: b.l * f, c: b.c * f, v: b.v }; });
   };
 
   M.mid = function (day, sym, m) { return day.series[sym].px[Math.min(N, Math.max(0, Math.floor(m)))]; };
@@ -129,6 +151,25 @@
     }
     return out;
   };
+
+  /** yesterday's candles aggregated to tf, indexes i = -1000 + minute (distinct from today's >= 0), flagged p:true */
+  M.priorCandles = function (day, sym, tf) {
+    var bars = day.series[sym].prior || [], out = [], cur = null, i;
+    for (i = 0; i < bars.length; i++) {
+      var b = bars[i];
+      if (!cur || i % tf === 0) { cur = { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, i: i - 1000, p: true }; out.push(cur); }
+      else { cur.h = Math.max(cur.h, b.h); cur.l = Math.min(cur.l, b.l); cur.c = b.c; cur.v += b.v; }
+    }
+    return out;
+  };
+  /** prior session tail (constant length so indexes stay stable) + today's candles. extra = prior candles to keep (>= window + MA length) */
+  M.deskCandles = function (day, sym, m, tf, extra) {
+    var pr = M.priorCandles(day, sym, tf);
+    if (extra !== undefined) pr = pr.slice(Math.max(0, pr.length - extra));
+    return pr.concat(M.candles(day, sym, m, tf));
+  };
+  /** label for a candle index: "Yday 3:45" for prior candles */
+  M.candleLabel = function (i) { return i < 0 ? 'Yday ' + M.timeLabel(i + 1000).replace(/ [AP]M/, '') : M.timeLabel(i).replace(/ [AP]M/, ''); };
 
   M.dayStats = function (day, sym) { var s = day.series[sym]; return { close: s.px[N], open: s.open }; };
   M.commit = function (day) { day.syms.forEach(function (s) { G.State.d.prices[s] = Math.round(day.series[s].px[N] * 100) / 100; }); };

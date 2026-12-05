@@ -118,7 +118,7 @@
     blurb: 'FOMO, revenge trading, overconfidence and the trading journal.',
     steps: function () {
       return [
-        { t: 'say', lines: [
+        { t: 'say', scene: 'mountain', lines: [
           { who: 'narr', text: 'Fog hugs Mindset Mountain. At the trailhead, a fox in a neon-green hoodie is yelling at his phone.' },
           { who: 'fomo', expr: 'hyped', text: 'SKY! Have you SEEN PIXL?! It is up 30%! I just put my whole account in. Everybody is buying it! I am going to be RICH!' },
           { who: 'sky', expr: 'worried', text: 'Fomo... did you set a stop-loss? Do you have a plan?' },
@@ -131,7 +131,7 @@
         { t: 'learn', title: 'The trading journal', gate: true, xp: 10, words: ['journal'], tip: { who: 'sky', expr: 'happy', text: 'Your future self is your best coach. Write to them!' }, build: journalCard },
         { t: 'learn', title: 'Mini-game: Fomo\'s Rapid Scenarios', gate: true, xp: 25, tip: { who: 'fomo', expr: 'sad', text: 'Help me not do what I always do...' }, build: scenarios },
         { t: 'quiz', chapter: 4, title: 'Mindset Mountain Quiz' },
-        { t: 'say', lines: [{ who: 'sky', expr: 'excited', text: 'Short selling is now unlocked on the desk (Free Trade and boss missions)! Remember: shorting is risky, so keep that stop on.' }, { who: 'fomo', expr: 'sad', text: 'I lost 80% of my account today. Maybe... maybe I should write my stuff down like you do.' }, { who: 'sky', expr: 'happy', text: 'That is the best idea you have had all week.' }] }
+        { t: 'say', scene: 'mountain', lines: [{ who: 'sky', expr: 'excited', text: 'Short selling is now unlocked on the desk (Free Trade and boss missions)! Remember: shorting is risky, so keep that stop on.' }, { who: 'fomo', expr: 'sad', text: 'I lost 80% of my account today. Maybe... maybe I should write my stuff down like you do.' }, { who: 'sky', expr: 'happy', text: 'That is the best idea you have had all week.' }] }
       ];
     }
   };

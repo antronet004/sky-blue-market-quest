@@ -44,16 +44,22 @@
       var y = Math.round(Y(v)) + 0.5; ctx.strokeStyle = GRID; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
       ctx.fillStyle = TXT; ctx.textAlign = 'left'; ctx.fillText(v.toFixed(dec(v)), W - padR + 4, y);
     });
+    // prior-session tint + boundary
+    var bIdx = -1;
+    if (o.boundary) { for (i = 1; i < vis.length; i++) if (vis[i - 1].p && !vis[i].p) { bIdx = i; break; } }
+    if (o.boundary && bIdx < 0 && vis.length && vis[vis.length - 1].p) bIdx = vis.length;
+    if (bIdx > 0) { ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(padL, padT, bIdx * bw, ph + (o.volume ? volH : 0)); }
     // time labels
     if (o.timeLabel) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = TXT;
       var every = Math.max(1, Math.round(slots / 5));
-      vis.forEach(function (b, k) { if ((start + k) % every === 0 && k > 0) ctx.fillText(o.timeLabel(b, start + k), X(k), H - 3); });
+      vis.forEach(function (b, k) { if ((start + k) % every === 0 && k > 0) var tl = o.timeLabel(b, start + k), tw = ctx.measureText(tl).width / 2 + 2; ctx.fillText(tl, Math.max(tw, Math.min(W - padR - tw + 20, X(k))), H - 3); });
     }
     // volume
     if (o.volume) {
       var vmax = Math.max.apply(null, vis.map(function (b) { return b.v || 0; })) || 1, vb = H - padB;
-      vis.forEach(function (b, k) { var hh = (b.v || 0) / vmax * (volH - 4); ctx.fillStyle = b.c >= b.o ? 'rgba(46,194,126,.45)' : 'rgba(255,90,95,.45)'; ctx.fillRect(X(k) - cw / 2, vb - hh, cw, hh); });
+      vis.forEach(function (b, k) { var hh = (b.v || 0) / vmax * (volH - 4); ctx.globalAlpha = b.p ? 0.5 : 1; ctx.fillStyle = b.c >= b.o ? 'rgba(46,194,126,.45)' : 'rgba(255,90,95,.45)'; ctx.fillRect(X(k) - cw / 2, vb - hh, cw, hh); });
+      ctx.globalAlpha = 1;
     }
     // moving average
     if (o.ma) {
@@ -69,12 +75,25 @@
     // candles
     vis.forEach(function (b, k) {
       var up = b.c >= b.o, col = up ? UP : DN, x = X(k);
+      ctx.globalAlpha = b.p ? 0.5 : 1;
       ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(x, Y(b.h)); ctx.lineTo(x, Y(b.l)); ctx.stroke();
       var y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c)), bh = Math.max(1.5, y2 - y1);
       if (up) { ctx.fillStyle = BG; ctx.fillRect(x - cw / 2, y1, cw, bh); ctx.strokeRect(x - cw / 2 + .5, y1 + .5, cw - 1, Math.max(1, bh - 1)); ctx.fillStyle = 'rgba(46,194,126,.55)'; ctx.fillRect(x - cw / 2, y1, cw, bh); }
       else ctx.fillRect(x - cw / 2, y1, cw, bh);
     });
+    ctx.globalAlpha = 1;
+    if (bIdx > 0) {
+      var bx = Math.round(padL + bIdx * bw) + 0.5;
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(bx, padT); ctx.lineTo(bx, padT + ph + (o.volume ? volH : 0)); ctx.stroke(); ctx.setLineDash([]);
+      var bl = o.boundary === true ? 'Today' : o.boundary;
+      ctx.font = '800 11px Nunito,sans-serif'; var bwid = ctx.measureText(bl).width + 12, lx = (bIdx >= vis.length) ? bx - 4 - bwid : bx + 4;
+      ctx.fillStyle = 'rgba(91,184,255,.9)'; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lx, padT + 16, bwid, 17, 8); else ctx.rect(lx, padT + 16, bwid, 17);
+      ctx.fill();
+      ctx.fillStyle = '#0F1A33'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(bl, lx + 6, padT + 25);
+    }
     // overlay lines
     (o.lines || []).forEach(function (L) {
       if (!L.y || L.y < min || L.y > max) return;
@@ -99,7 +118,7 @@
       ctx.fillStyle = mk.color; ctx.font = '800 14px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(mk.text, X(k), Y(mk.price) + (mk.dy || 0));
     });
-    var map = { padL: padL, padT: padT, pw: pw, ph: ph, min: min, max: max, bw: bw, start: start, count: vis.length, slots: slots };
+    var map = { padL: padL, padT: padT, pw: pw, ph: ph, min: min, max: max, bw: bw, start: start, count: vis.length, slots: slots, vis: vis };
     map.Y = Y; map.X = X; map.pOf = function (y) { return max - (y - padT) / ph * (max - min); };
     map.kOf = function (x) { return Math.floor((x - padL) / bw); };
     cv._m = map;

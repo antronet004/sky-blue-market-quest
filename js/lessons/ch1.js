@@ -145,7 +145,7 @@
     blurb: 'Own a slice of a lemonade stand and watch prices move.',
     steps: function () {
       return [
-        { t: 'say', lines: [
+        { t: 'say', scene: 'lemonade', lines: [
           { who: 'narr', text: 'Saturday morning on Lemonade Lane. The smell of fresh lemons is in the air...' },
           { who: 'sky', expr: 'happy', text: 'Hey, I am Sky Blue! Welcome to Market Quest. You and I are going to learn how the stock market REALLY works. No boring lectures, I promise.' },
           { who: 'pearl', expr: 'wise', text: 'And I am Grandma Pearl. I spent thirty years on a trading floor, sweetheart. Let me tell you my first rule: the market is a device for transferring money from the impatient to the patient.' },

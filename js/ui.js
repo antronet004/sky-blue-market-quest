@@ -137,17 +137,59 @@
 
   UI.say = function (root, lines, onDone, o) {
     o = o || {};
-    var i = 0, timer = null, full = '';
+    var i = 0, timer = null, full = '', fadeT = null;
+    var Sc = G.Scenes, norm = lines.map(function (L) { return typeof L === 'string' ? { who: 'sky', text: L } : L; });
+    var hasScene = !!(Sc && (o.scene || norm.some(function (L) { return L.scene; })));
     var port = h('div', { cls: 'portrait' }), who = h('div', { cls: 'who' }), txt = h('div', { cls: 'txt selectable' });
     var btn = h('button', { cls: 'btn pink', text: 'Next ▶' });
     var back = h('button', { cls: 'btn ghost sm', text: '◀' });
-    var wrap = h('div', { cls: 'dialog' }, port, h('div', { cls: 'bubble' }, who, txt, h('div', { cls: 'next' }, back, btn)));
+    var wrap = h('div', { cls: 'dialog' + (hasScene ? ' noport' : '') }, hasScene ? null : port, h('div', { cls: 'bubble' }, who, txt, h('div', { cls: 'next' }, back, btn)));
+    var panel = null, castEl = null, curScene = null, chars = {}, order = [];
+    if (hasScene) {
+      panel = h('div', { cls: 'sayscene' });
+      castEl = h('div', { cls: 'sc-cast' });
+      panel.appendChild(castEl);
+      root.appendChild(panel);
+      norm.forEach(function (L) { var w = L.who || 'sky'; if (w !== 'narr' && order.indexOf(w) < 0) order.push(w); });
+    }
     root.appendChild(wrap);
+    function setScene(name) {
+      if (!hasScene || !name || name === curScene) return;
+      var first = curScene === null, layer = h('div', { cls: 'sc-layer' + (first ? ' in' : ''), html: Sc.render(name) }), olds = panel.querySelectorAll('.sc-layer');
+      panel.insertBefore(layer, castEl);
+      curScene = name;
+      var side = (Sc.meta[name] && Sc.meta[name].cast) || 'c';
+      castEl.className = 'sc-cast side-' + side;
+      if (!first) {
+        void layer.offsetWidth; layer.classList.add('in');
+        clearTimeout(fadeT);
+        fadeT = setTimeout(function () { Array.prototype.forEach.call(olds, function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); }, 700);
+      }
+    }
+    function updateCast(idx) {
+      var L = norm[idx], w = L.who || 'sky', seen = {}, k;
+      for (k = 0; k <= idx; k++) { var ww = norm[k].who || 'sky'; if (ww !== 'narr') seen[ww] = norm[k]; }
+      order.forEach(function (c) {
+        var el = chars[c];
+        if (!seen[c]) { if (el) { el.className = 'sc-char ' + c + ' gone'; } return; }
+        var isNew = !el;
+        if (!el) { el = chars[c] = h('div', { cls: 'sc-char ' + c }); el._expr = null; castEl.appendChild(el); }
+        var expr = (c === w) ? L.expr : (el._expr || seen[c].expr);
+        if (el._expr !== expr || !el.firstChild) { el.innerHTML = UI.portrait(c, expr); el._expr = expr; }
+        var state = w === 'narr' ? 'idle' : (c === w ? 'on' : 'dim');
+        var cls = 'sc-char ' + c + ' ' + state + (isNew || el.classList.contains('gone') ? ' enter' : '');
+        var was = el._state; el.className = cls; el._state = state;
+        if (c === w && was !== 'on' || (c === w && el._line !== idx)) { el.classList.remove('talk'); void el.offsetWidth; el.classList.add('talk'); }
+        if (c === w) el._line = idx;
+      });
+    }
     function show() {
-      var L = lines[i]; if (typeof L === 'string') L = { who: 'sky', text: L };
+      var L = norm[i];
       var w = L.who || 'sky';
-      port.className = 'portrait ' + w; port.innerHTML = UI.portrait(w, L.expr);
+      if (hasScene) { var sn = o.scene, q; for (q = 0; q <= i; q++) if (norm[q].scene) sn = norm[q].scene; setScene(sn || 'intro'); updateCast(i); }
+      else { port.className = 'portrait ' + w; port.innerHTML = UI.portrait(w, L.expr); }
       who.textContent = UI.names[w] || '';
+      who.style.display = (hasScene && !who.textContent) ? 'none' : '';
       full = L.text; txt.textContent = '';
       btn.textContent = i === lines.length - 1 ? (o.last || 'Continue ▶') : 'Next ▶';
       back.style.visibility = i === 0 ? 'hidden' : 'visible';
@@ -163,7 +205,7 @@
     });
     back.addEventListener('click', function () { if (i > 0) { i--; show(); } });
     show();
-    return { destroy: function () { clearInterval(timer); } };
+    return { destroy: function () { clearInterval(timer); clearTimeout(fadeT); } };
   };
 
   UI.tip = function (who, expr, text) {
@@ -297,7 +339,7 @@
       if (s.words) G.State.learn(s.words);
       if (s.tip) stage.appendChild(UI.tip(s.tip.who || 'sky', s.tip.expr || 'happy', s.tip.text));
       if (s.t === 'say') {
-        var c = UI.say(stage, s.lines, function () { finished[i] = true; if (s.xp && !s._xpDone) { s._xpDone = true; G.State.addXP(s.xp); } advance(); }, { last: s.last });
+        var c = UI.say(stage, s.lines, function () { finished[i] = true; if (s.xp && !s._xpDone) { s._xpDone = true; G.State.addXP(s.xp); } advance(); }, { last: s.last, scene: s.scene });
         cleanup = function () { c.destroy(); };
       } else if (s.t === 'quiz') {
         stage.appendChild(h('h2', { text: s.title || 'Quiz Time!' }));

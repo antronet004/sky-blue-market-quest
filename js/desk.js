@@ -418,7 +418,7 @@
       var chartPanel = h('div', { cls: 'panel chart-wrap' }, u.quoteLine, h('div', { cls: 'chart-tools' }, tf, u.maBtn, u.volBtn), h('div', { cls: 'chartbox' }, u.canvas), u.readout);
       u.canvas.addEventListener('pointerdown', function (e) {
         var r = u.canvas.getBoundingClientRect(), m = u.canvas._m; if (!m) return;
-        var k = m.kOf(e.clientX - r.left); S.hover = (k >= 0 && k < m.count) ? m.start + k : -1; render();
+        var k = m.kOf(e.clientX - r.left); var hb = (k >= 0 && k < m.count) ? m.vis[k] : null; S.hover = hb ? hb.i : -1; render();
       });
       // ticket
       u.ticket = h('div', { cls: 'panel ticket' });
@@ -550,8 +550,9 @@
     // ---------------- render ----------------
     function drawChart() {
       var u = S.ui; if (!u || !u.canvas.isConnected) return;
-      var sym = S.sel, bars = M.candles(S.day, sym, S.m, S.tf), tf = S.tf;
+      var sym = S.sel, tf = S.tf;
       var slots = tf === 1 ? 90 : Math.ceil(390 / tf);
+      var bars = S.chartBars = M.deskCandles(S.day, sym, S.m, tf, slots + 20);
       var lines = [];
       S.lots.filter(function (l) { return l.sym === sym; }).forEach(function (l) {
         lines.push({ y: l.entry, color: '#5BB8FF', label: (l.side === 1 ? 'Long' : 'Short'), dash: false, fit: true });
@@ -560,7 +561,7 @@
       });
       S.orders.filter(function (o) { return o.sym === sym; }).forEach(function (o) { lines.push({ y: o.limit, color: '#FFC94A', label: 'Limit' }); });
       var T = S.T; if (!S.lots.some(function (l) { return l.sym === sym; })) { var ps = parseNum(T.stop), pt = parseNum(T.tp); if (ps) lines.push({ y: ps, color: 'rgba(255,90,95,.8)', label: 'Plan stop' }); if (pt) lines.push({ y: pt, color: 'rgba(46,194,126,.8)', label: 'Plan target' }); }
-      G.Chart.candles(u.canvas, bars, { window: slots, slots: slots, volume: S.vol, ma: S.ma ? 20 : 0, lines: lines, timeLabel: function (b) { return M.timeLabel(b.i).replace(' AM', '').replace(' PM', ''); }, title: sym + ' · ' + tf + 'm' });
+      G.Chart.candles(u.canvas, bars, { window: slots, slots: slots, volume: S.vol, ma: S.ma ? 20 : 0, boundary: 'Today', lines: lines, timeLabel: function (b) { return M.candleLabel(b.i); }, title: sym + ' · ' + tf + 'm' });
     }
     function render() {
       var u = S.ui; if (!u || !u.clock.isConnected) return;
@@ -585,7 +586,7 @@
       var q = quote(S.sel);
       u.quoteLine.innerHTML = '<b style="font-family:Fredoka">' + G.TICKERS[S.sel].icon + ' ' + G.TICKERS[S.sel].name + '</b> <span style="font-size:1.4rem;font-family:Fredoka">' + q.mid.toFixed(2) + '</span> <span class="' + fmt.cls(q.chg) + '"><b>' + fmt.arrow(q.chg) + ' ' + fmt.sgn(q.chg) + ' (' + (q.chgPct * 100).toFixed(2) + '%)</b></span>';
       drawChart();
-      if (S.hover >= 0) { var cs = M.candles(S.day, S.sel, S.m, S.tf), cn = cs.filter(function (c) { return c.i <= S.hover; }).pop(); if (cn) u.readout.textContent = M.timeLabel(cn.i) + '  O ' + cn.o.toFixed(2) + '  H ' + cn.h.toFixed(2) + '  L ' + cn.l.toFixed(2) + '  C ' + cn.c.toFixed(2) + '  Vol ' + cn.v.toLocaleString(); }
+      if (S.hover !== -1) { var cn = (S.chartBars || []).filter(function (c) { return c.i === S.hover; })[0]; if (cn) u.readout.textContent = (cn.p ? 'Yesterday ' : '') + M.candleLabel(cn.i).replace('Yday ', '') + '  O ' + cn.o.toFixed(2) + '  H ' + cn.h.toFixed(2) + '  L ' + cn.l.toFixed(2) + '  C ' + cn.c.toFixed(2) + '  Vol ' + cn.v.toLocaleString(); else u.readout.textContent = 'Tap the chart to read a candle.'; }
       else u.readout.textContent = 'Tap the chart to read a candle.';
       renderGoals();
       var ae = document.activeElement;

@@ -121,10 +121,10 @@
     blurb: 'Bid/ask, orders, stop-losses, sizing, and your first live trades.',
     steps: function (n) {
       return [
-        { t: 'say', lines: [
+        { t: 'say', scene: 'docks', lines: [
           { who: 'narr', text: 'Seagulls cry over the Day Trade Docks. Screens glow in every window of the old brick trading hall.' },
           { who: 'pearl', expr: 'wise', text: 'This is where I spent my career, Sky. Day trading means opening AND closing trades within one day, so you go home with no overnight surprises.' },
-          { who: 'sky', expr: 'excited', text: 'The desk is a live simulated market with fake companies. Prices tick, news pops up, and one trading day takes about 3 real minutes!' },
+          { who: 'sky', expr: 'excited', scene: 'desk', text: 'The desk is a live simulated market with fake companies. Prices tick, news pops up, and one trading day takes about 3 real minutes!' },
           { who: 'sky', expr: 'thinking', text: 'First, the rules of the road. Today\'s motto: Plan the trade, trade the plan.' }
         ] },
         { t: 'learn', title: 'Bid, ask and the spread', gate: true, xp: 10, words: ['bid', 'ask', 'spread', 'daytrade'], tip: { who: 'sky', expr: 'thinking', text: 'Buy at the ask, sell at the bid. The gap is the market\'s toll booth.' }, build: spreadW },

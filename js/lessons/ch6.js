@@ -144,7 +144,7 @@
     blurb: 'Earnings Day, Flash Crash, Meme Mania and the final exam.',
     steps: function () {
       return [
-        { t: 'say', lines: [
+        { t: 'say', scene: 'tower', lines: [
           { who: 'narr', text: 'At the center of the city rises the Boss Tower, its top lost in the clouds. Three trials await inside.' },
           { who: 'pearl', expr: 'wise', text: 'Every trader meets these three days, Sky: the earnings gap, the crash, and the craze. They are not about being clever. They are about being prepared.' },
           { who: 'sky', expr: 'proud', text: 'I have my checklist, my 1% rule and my stops. Let us do this. Plan the trade...' },
@@ -153,12 +153,12 @@
         { t: 'learn', title: 'Pre-Flight Checklist', gate: true, xp: 15, tip: { who: 'sky', expr: 'thinking', text: 'Put the steps in order and we are cleared for takeoff.' }, build: checklist },
         { t: 'learn', title: 'Boss missions', gate: true, tip: { who: 'sky', expr: 'excited', text: 'Three missions. Take a breath before each one!' }, build: missionsStep },
         { t: 'quiz', chapter: 6, title: 'Final Exam', count: 5 },
-        { t: 'say', lines: [
+        { t: 'say', scene: 'tower', lines: [
           { who: 'fomo', expr: 'sad', text: 'Sky... I lost money again. But this time I wrote down WHY. And I noticed I do the same thing every time. I buy when I am scared of missing out.' },
           { who: 'sky', expr: 'happy', text: 'That is huge, Fomo. The first step to fixing a habit is seeing it.' },
           { who: 'fomo', expr: 'wise', text: 'I set a stop today. I used the 1% rule. I... skipped a hype stock. I might be a changed fox.' },
           { who: 'pearl', expr: 'wise', text: 'Welcome to the club, young man. The market is a device for transferring money from the impatient to the patient. You are learning patience.' },
-          { who: 'sky', expr: 'proud', text: 'And as for me... sunglasses down. Plan the trade, trade the plan. Let us go be Wall Street Wizzes.' }
+          { who: 'sky', expr: 'proud', scene: 'finale', text: 'And as for me... sunglasses down. Plan the trade, trade the plan. Let us go be Wall Street Wizzes.' }
         ], last: 'Claim my title!' }
       ];
     }

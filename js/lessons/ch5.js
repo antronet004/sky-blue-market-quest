@@ -206,7 +206,7 @@
     blurb: 'Coupons, insurance, melting ice cream and payoff diagrams.',
     steps: function () {
       return [
-        { t: 'say', lines: [
+        { t: 'say', scene: 'observatory', lines: [
           { who: 'narr', text: 'On top of the hill, a glowing observatory. Inside, the telescope points at a sky full of numbers.' },
           { who: 'pearl', expr: 'wise', text: 'Options, Sky. People think they are magic or gambling. They are neither. They are tools, like a hammer. Useful in careful hands.' },
           { who: 'sky', expr: 'thinking', text: 'An option is a contract giving you a RIGHT, not a duty, to buy or sell 100 shares at a locked price before a date.' },
@@ -220,7 +220,7 @@
         { t: 'learn', title: 'Leverage: honest talk', gate: true, xp: 10, tip: { who: 'pearl', expr: 'wise', text: 'Options can double your money, or leave you with $0. Both are true.' }, build: leverage },
         { t: 'learn', title: 'Mini-game: Pick the Contract', gate: true, xp: 25, tip: { who: 'sky', expr: 'excited', text: 'Right direction, enough move, enough time. All three!' }, build: pickGame },
         { t: 'quiz', chapter: 5, title: 'Options Observatory Quiz' },
-        { t: 'say', lines: [{ who: 'sky', expr: 'proud', text: 'The Options tab is now open on the trading desk. Buy small, watch theta, and always know your max loss.' }, { who: 'pearl', expr: 'wise', text: 'And remember, dear: just because you CAN trade options does not mean you SHOULD every day.' }] }
+        { t: 'say', scene: 'observatory', lines: [{ who: 'sky', expr: 'proud', text: 'The Options tab is now open on the trading desk. Buy small, watch theta, and always know your max loss.' }, { who: 'pearl', expr: 'wise', text: 'And remember, dear: just because you CAN trade options does not mean you SHOULD every day.' }] }
       ];
     }
   };

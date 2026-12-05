@@ -185,7 +185,7 @@
     blurb: 'Candles, wicks, trends, support and a crystal ball.',
     steps: function () {
       return [
-        { t: 'say', lines: [
+        { t: 'say', scene: 'canyon', lines: [
           { who: 'narr', text: 'A red-rock canyon stretches ahead. Every cliff face looks like a giant chart.' },
           { who: 'sky', expr: 'excited', text: 'Welcome to Chart Canyon! Charts are the market\'s diary: they show where the price has been.' },
           { who: 'pearl', expr: 'wise', text: 'Charts do not tell the future, dear. They tell you what happened, and how the crowd behaved. Learn to read the crowd.' },
