@@ -19,3 +19,6 @@ Then open http://localhost:8765.
 See `DESIGN.md` for the full design.
 
 *Educational simulation, not financial advice.*
+
+## Offline play
+`sw.js` (a service worker) saves the game on the device the first time it loads over https, so the Home Screen app works with no internet. When the device is online, it always fetches the newest files, so updates still arrive. **If you add a new file to the game, add it to the `FILES` list in `sw.js`.** The app icon is generated from Sky's drawing by `node icons/make-icon.js`.

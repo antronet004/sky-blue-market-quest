@@ -5,7 +5,9 @@
   var SKIN = '#B9794C', SKIN_D = '#9A603A';
 
   function braid(sx, sy, ex, ey, wob, bead, idx, cls) {
-    var c1x = sx - 7 + wob, c1y = sy + 55, c2x = ex - 6 - wob, c2y = ey - 70;
+    // curve outward (away from the face) first, then fall in toward the chest
+    var dir = sx < 120 ? -1 : 1;
+    var c1x = sx + dir * 12 + wob, c1y = sy + 60, c2x = ex + dir * 6 - wob, c2y = ey - 60;
     var d = 'M' + sx + ' ' + sy + ' C' + c1x + ' ' + c1y + ' ' + c2x + ' ' + c2y + ' ' + ex + ' ' + ey;
     var bc = bead === 'rainbow' ? ['#FF5A5F', '#FFC94A', '#2EC27E', '#5BB8FF', '#a77bff', '#FF7AA2'][idx % 6] : bead;
     return '<g class="sk-braid ' + cls + '" style="transform-origin:' + sx + 'px ' + sy + 'px">' +
