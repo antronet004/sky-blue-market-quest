@@ -3,11 +3,11 @@
  * falling back to the saved copy when offline or the network is slow.
  * Fonts: saved copy first (they never change).
  * Add any new game file to FILES so it is saved for offline play. */
-var CACHE = 'smq-v1';
+var CACHE = 'smq-v2';
 var FONT_CACHE = 'smq-fonts-v1';
 var FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css',
-  'js/state.js', 'js/sky.js', 'js/ui.js', 'js/market.js', 'js/options.js', 'js/chart.js',
+  'js/state.js', 'js/sky.js', 'js/ui.js', 'js/music.js', 'js/market.js', 'js/options.js', 'js/chart.js',
   'js/quizbank.js', 'js/desk.js', 'js/scenes.js',
   'js/lessons/ch1.js', 'js/lessons/ch2.js', 'js/lessons/ch3.js',
   'js/lessons/ch4.js', 'js/lessons/ch5.js', 'js/lessons/ch6.js', 'js/main.js',

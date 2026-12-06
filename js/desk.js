@@ -568,6 +568,7 @@
       var e = equity(), pnl = e - S.startEq;
       u.clock.textContent = M.timeLabel(S.m);
       u.equity.textContent = 'Account ' + fmt.usd(e, 0);
+      if (G.Music) G.Music.desk(S.lots.length + S.opts.length, pnl / (S.startEq || 10000));
       u.pnl.innerHTML = '<span class="' + (pnl >= 0 ? 'up' : 'down') + '" style="color:' + (pnl >= 0 ? '#6df0b0' : '#ff9a9e') + '">' + fmt.arrow(pnl) + ' ' + fmt.sgn(pnl) + '</span>';
       u.pause.textContent = S.paused ? '▶' : '⏸';
       u.speeds.forEach(function (b, i) { b.className = SPEEDS[i] === S.speed ? 'on' : ''; });

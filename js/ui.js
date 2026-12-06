@@ -50,6 +50,7 @@
     if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) { /* ignore */ } }
     return actx;
   }
+  UI.audio = ac; // shared AudioContext (music.js reuses it)
   function tone(f, t0, dur, type, vol, f2) {
     var c = ac(); if (!c) return;
     var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
@@ -60,6 +61,7 @@
   }
   UI.sfx = function (name) {
     if (G.State.d.settings.mute) return;
+    if (G.Music) G.Music.duck();
     try {
       switch (name) {
         case 'blip': tone(660, 0, .08, 'square', .06); break;
@@ -158,6 +160,7 @@
       var first = curScene === null, layer = h('div', { cls: 'sc-layer' + (first ? ' in' : ''), html: Sc.render(name) }), olds = panel.querySelectorAll('.sc-layer');
       panel.insertBefore(layer, castEl);
       curScene = name;
+      if (G.Music) G.Music.scene(name);
       var side = (Sc.meta[name] && Sc.meta[name].cast) || 'c';
       castEl.className = 'sc-cast side-' + side;
       if (!first) {
@@ -238,7 +241,7 @@
     });
   };
   UI.tierUp = function (t) {
-    UI.sfx('win'); UI.confetti(220);
+    UI.sfx('win'); UI.confetti(220); if (G.Music) G.Music.sting('victory');
     var node = h('div', { cls: 'tierup' }, h('div', { style: { width: '170px', margin: '0 auto' }, html: G.Sky.svg({ expr: 'proud' }) }), h('div', { cls: 'big', text: G.Skill.icons[t] }),
       h('h2', { text: 'Tier up: ' + G.Skill.names[t] + '!' }),
       h('p', { text: 'You have been playing like a real pro. The game just got a little tougher, with faster markets and sneakier questions, because you are ready.' }));
@@ -296,7 +299,7 @@
         h('h2', { text: correct + ' / ' + asked + (pass ? ' — Quiz passed!' : ' — Almost!') }),
         h('p', { text: pass ? 'Plan the trade, trade the plan. Nice work!' : 'You need 3 right to pass. No pressure, let us try a fresh set with some warm-up questions.' }),
         h('button', { cls: 'btn ' + (pass ? 'green' : 'pink'), text: pass ? 'Continue ▶' : 'Try again', on: { click: function () { if (pass) o.onDone(correct, asked, true); else { used = {}; asked = 0; correct = 0; lastMiss = 'x'; lastMiss = null; next(); } } } })));
-      if (pass) { UI.sfx('win'); UI.confetti(80); } else UI.sfx('lose');
+      if (pass) { UI.sfx('win'); UI.confetti(80); if (G.Music) G.Music.sting('victory'); } else UI.sfx('lose');
       if (o.onResult) o.onResult(correct, asked, pass);
     }
     next();
@@ -320,6 +323,7 @@
       dots.innerHTML = '';
       steps.forEach(function (s, k) { dots.appendChild(h('i', { cls: k === i ? 'on' : (k < i || finished[k]) ? 'done' : '' })); });
       var s = steps[i];
+      if (G.Music) { if (s.t === 'say') G.Music.scene(s.scene); else G.Music.play('lesson'); }
       backBtn.style.visibility = (i === 0 || s.noBack) ? 'hidden' : 'visible';
       var gated = !!s.gate && !finished[i];
       nextBtn.disabled = gated; nextBtn.className = 'btn pink' + (gated ? '' : ' pulse');
@@ -362,7 +366,7 @@
 
   // ---------- Reward modal ----------
   UI.reward = function (o) {
-    UI.sfx('win'); UI.confetti(160);
+    UI.sfx('win'); UI.confetti(160); if (G.Music) G.Music.sting('victory');
     var node = h('div', { cls: 'center' }, h('div', { style: { width: '170px', margin: '0 auto' }, html: G.Sky.svg({ expr: 'proud' }) }),
       h('h2', { text: o.title }), h('p', { text: o.text || '' }),
       h('div', { cls: 'row', style: { justifyContent: 'center' } }, h('span', { cls: 'pill gold', text: '+' + o.xp + ' XP' }), h('span', { cls: 'pill gold', text: '+' + o.xp + ' coins' })));

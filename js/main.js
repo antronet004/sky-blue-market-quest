@@ -6,6 +6,7 @@
   var app;
   var DISCLAIMER = 'Educational simulation, not financial advice. All companies are fictional and all money is pretend "Sky Bucks". Real investing requires an adult (under 18, a parent can open a custodial account) and real money can be lost.';
 
+  function music(n) { if (G.Music) G.Music.play(n); }
   function clear() { UI.closeModals(); if (G.Desk && G.Desk.S) G.Desk.stop(); app.innerHTML = ''; window.scrollTo(0, 0); }
 
   // ---------- skyline art ----------
@@ -26,7 +27,7 @@
 
   // ---------- TITLE ----------
   Main.title = function () {
-    clear();
+    clear(); music('title');
     var started = ST.d.started;
     var clouds = [];
     [[8, 120, 28, 70], [22, 90, 22, 95], [40, 150, 34, 60], [15, 70, 18, 120]].forEach(function (c) { clouds.push(h('div', { cls: 'cloud', style: { top: c[0] + '%', width: c[1] + 'px', height: c[2] + 'px', animationDuration: c[3] + 's', animationDelay: (-c[3] / 2) + 's' } })); });
@@ -42,7 +43,7 @@
   };
 
   function intro() {
-    clear();
+    clear(); music('story');
     ST.d.started = true; ST.save();
     var root = h('div', { cls: 'screen' }); app.appendChild(root);
     root.appendChild(h('div', { style: { height: '20px' } }));
@@ -55,8 +56,16 @@
   }
 
   // ---------- MAP ----------
+  function musicBtn() {
+    var b = h('button', { cls: 'iconbtn', 'aria-label': 'Music on or off', title: 'Music' });
+    function paint() { var on = G.Music ? G.Music.isOn() : false; b.textContent = on ? '\uD83C\uDFB5' : '\uD83D\uDD07'; b.style.opacity = on ? '1' : '0.55'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    b.addEventListener('click', function () { if (G.Music) { G.Music.setOn(!G.Music.isOn()); paint(); } });
+    paint();
+    return b;
+  }
+
   Main.map = function () {
-    clear();
+    clear(); music('map');
     var lv = ST.level(), p = G.Skill.params();
     var root = h('div', { cls: 'screen' }); app.appendChild(root);
     var hud = h('div', { cls: 'topbar' },
@@ -68,6 +77,7 @@
       h('button', { cls: 'iconbtn', 'aria-label': 'Sky\'s Dictionary', text: '📖', on: { click: Main.glossary } }),
       h('button', { cls: 'iconbtn', 'aria-label': 'Trading journal', text: '📓', on: { click: Main.journal } }),
       h('button', { cls: 'iconbtn', 'aria-label': 'Sky\'s closet and badges', text: '👗', on: { click: Main.wardrobe } }),
+      musicBtn(),
       h('button', { cls: 'iconbtn', 'aria-label': 'Settings', text: '⚙️', on: { click: Main.settings } }));
     root.appendChild(hud);
 
@@ -95,6 +105,7 @@
   // ---------- CHAPTER ----------
   Main.openChapter = function (n, start) {
     clear();
+    music('story');
     var c = G.Chapters[n], root = h('div', { cls: 'screen' });
     app.appendChild(root);
     root.appendChild(h('div', { cls: 'topbar' }, h('button', { cls: 'btn ghost sm', text: '◀ Map', on: { click: function () { Main.map(); } } }), h('h2', { text: c.icon + ' Chapter ' + n + ': ' + c.title }), UI.tierChip()));
@@ -120,7 +131,7 @@
   Main.finale = function () {
     clear();
     ST.d.finale = true; ST.badge('wiz'); ST.save();
-    UI.confetti(300); UI.sfx('win');
+    UI.confetti(300); UI.sfx('win'); music('title'); if (G.Music) G.Music.sting('victory');
     var st = ST.d.stats, root = h('div', { cls: 'screen center' });
     var fsc = h('div', { cls: 'sayscene', style: { marginTop: '10px' } }, h('div', { cls: 'sc-layer in', html: G.Scenes.render('finale') }), h('div', { cls: 'sc-cast side-l' }, h('div', { cls: 'sc-char sky on', html: G.Sky.svg({ expr: 'proud' }) }), h('div', { cls: 'sc-char pearl dim', html: G.Sky.pearl('happy') }), h('div', { cls: 'sc-char fomo dim', html: G.Sky.fomo('wise') })));
     root.appendChild(fsc);
@@ -137,6 +148,7 @@
   // ---------- DESK ----------
   Main.runDesk = function (cfg, onLeave) {
     clear(); cfg.onLeave = onLeave;
+    music(cfg.mode === 'boss' ? 'boss' : 'desk'); if (G.Music) G.Music.setIntensity(cfg.mode === 'boss' ? 0.5 : 0.1);
     var root = h('div'); app.appendChild(root);
     G.Desk.start(cfg, root);
   };
@@ -147,7 +159,7 @@
 
   // ---------- DICTIONARY ----------
   Main.glossary = function () {
-    clear();
+    clear(); music('map');
     var root = h('div', { cls: 'screen' }); app.appendChild(root);
     var keys = Object.keys(G.GLOSSARY).sort(function (a, b) { return G.GLOSSARY[a].word.localeCompare(G.GLOSSARY[b].word); }), got = keys.filter(function (k) { return ST.d.words[k]; }).length;
     root.appendChild(h('div', { cls: 'topbar' }, h('button', { cls: 'btn ghost sm', text: '◀ Map', on: { click: Main.map } }), h('h2', { text: '📖 Sky\'s Dictionary' }), h('span', { cls: 'pill', text: got + ' / ' + keys.length + ' words' })));
@@ -158,7 +170,7 @@
 
   // ---------- JOURNAL ----------
   Main.journal = function () {
-    clear();
+    clear(); music('map');
     var root = h('div', { cls: 'screen' }); app.appendChild(root);
     var tr = ST.d.trades, wins = tr.filter(function (t) { return t.pnl > 0; }).length, avg = tr.length ? tr.reduce(function (a, t) { return a + t.score; }, 0) / tr.length : 0, pnl = tr.reduce(function (a, t) { return a + t.pnl; }, 0);
     root.appendChild(h('div', { cls: 'topbar' }, h('button', { cls: 'btn ghost sm', text: '◀ Map', on: { click: Main.map } }), h('h2', { text: '📓 Trading Journal' })));
@@ -176,7 +188,7 @@
 
   // ---------- CLOSET + BADGES ----------
   Main.wardrobe = function () {
-    clear();
+    clear(); music('map');
     var root = h('div', { cls: 'screen' }); app.appendChild(root);
     root.appendChild(h('div', { cls: 'topbar' }, h('button', { cls: 'btn ghost sm', text: '◀ Map', on: { click: Main.map } }), h('h2', { text: '👗 Sky\'s Closet & Badges' }), h('span', { cls: 'pill gold', id: 'coins', text: '🪙 ' + ST.d.coins })));
     var prev = h('div', { style: { background: 'linear-gradient(180deg,#d9eeff,#fff)', borderRadius: '22px', padding: '10px', border: '3px solid #fff' } });
@@ -204,7 +216,7 @@
 
   // ---------- SETTINGS + PARENT VIEW ----------
   Main.settings = function () {
-    clear();
+    clear(); if (!G.Music || G.Music.current() !== 'title') music('map');
     var root = h('div', { cls: 'screen wide' }); app.appendChild(root);
     var s = ST.d.settings;
     root.appendChild(h('div', { cls: 'topbar' }, h('button', { cls: 'btn ghost sm', text: '◀ Back', on: { click: function () { Main.map(); } } }), h('h2', { text: '⚙️ Settings' })));
@@ -213,7 +225,10 @@
     var rm = h('button', { cls: 'btn ' + (s.reduceMotion ? 'pink' : 'ghost'), text: s.reduceMotion ? 'Reduced motion: ON' : 'Reduced motion: OFF', on: { click: function () { s.reduceMotion = !s.reduceMotion; ST.save(); document.body.classList.toggle('reduce', s.reduceMotion); rm.className = 'btn ' + (s.reduceMotion ? 'pink' : 'ghost'); rm.textContent = s.reduceMotion ? 'Reduced motion: ON' : 'Reduced motion: OFF'; } } });
     var sp = h('select', { 'aria-label': 'Default market speed' }, [0.5, 1, 2, 4].map(function (v) { return h('option', { value: v, text: v + 'x', selected: v === s.speed }); }));
     sp.addEventListener('change', function () { s.speed = parseFloat(sp.value); ST.save(); });
-    c.appendChild(h('div', { cls: 'row' }, mute, rm)); c.appendChild(h('label', { text: 'Default market speed on the trading desk (one day is about 3 minutes at 1x)' })); c.appendChild(sp);
+    var mus = h('button', { cls: 'btn ' + (G.Music.isOn() ? 'pink' : 'ghost'), text: G.Music.isOn() ? '\uD83C\uDFB5 Music on' : '\uD83C\uDFB5 Music off', on: { click: function () { var on = !G.Music.isOn(); G.Music.setOn(on); mus.className = 'btn ' + (on ? 'pink' : 'ghost'); mus.textContent = on ? '\uD83C\uDFB5 Music on' : '\uD83C\uDFB5 Music off'; } } });
+    var mv = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(G.Music.getVolume()), 'aria-label': 'Music volume', style: { width: '100%' } });
+    mv.addEventListener('input', function () { G.Music.setVolume(parseFloat(mv.value)); });
+    c.appendChild(h('div', { cls: 'row' }, mute, mus, rm)); c.appendChild(h('label', { text: 'Music volume' })); c.appendChild(mv); c.appendChild(h('label', { text: 'Default market speed on the trading desk (one day is about 3 minutes at 1x)' })); c.appendChild(sp);
     c.appendChild(h('div', { cls: 'row' },
       h('button', { cls: 'btn ghost', text: 'Reset trading portfolio', on: { click: function () { UI.modal({ title: 'Reset portfolio?', html: '<p>Your cash goes back to $10,000 and option positions are cleared. Your XP, badges and progress stay.</p>', actions: [{ label: 'Cancel', cls: 'ghost' }, { label: 'Reset', cls: 'red', onClick: function () { ST.resetPortfolio(); UI.toast('Portfolio reset to $10,000', 'good'); } }] }); } } }),
       h('button', { cls: 'btn red', text: 'Reset ALL progress', on: { click: function () { UI.modal({ title: 'Erase everything?', html: '<p>This deletes ALL XP, badges, chapters, journal and skill history. It cannot be undone.</p>', actions: [{ label: 'Cancel', cls: 'ghost' }, { label: 'Erase all', cls: 'red', onClick: function () { ST.resetAll(); document.body.classList.remove('reduce'); Main.title(); } }] }); } } })));
