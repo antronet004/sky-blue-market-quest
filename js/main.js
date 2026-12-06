@@ -76,6 +76,7 @@
       h('div', { cls: 'grow' }),
       h('button', { cls: 'iconbtn', 'aria-label': 'Sky\'s Dictionary', text: '📖', on: { click: Main.glossary } }),
       h('button', { cls: 'iconbtn', 'aria-label': 'Trading journal', text: '📓', on: { click: Main.journal } }),
+      h('button', { cls: 'iconbtn', 'aria-label': 'Leaderboard', text: '🏆', on: { click: function () { Main.leaderboard(); } } }),
       h('button', { cls: 'iconbtn', 'aria-label': 'Sky\'s closet and badges', text: '👗', on: { click: Main.wardrobe } }),
       musicBtn(),
       h('button', { cls: 'iconbtn', 'aria-label': 'Settings', text: '⚙️', on: { click: Main.settings } }));
@@ -121,6 +122,7 @@
     if (all) ST.badge('scholar');
     var xp = first ? 60 : 10;
     ST.addXP(xp); ST.save();
+    if (G.Leaderboard) G.Leaderboard.snap();
     var msgs = { 1: 'You know what a stock is!', 2: 'You can read the charts!', 3: 'Free Trade Mode is now open!', 4: 'Short selling is now unlocked on the desk!', 5: 'Options are now open on the desk!', 6: 'You are a Wall Street Wiz!' };
     UI.reward({
       title: G.Chapters[n].title + ' complete!', text: msgs[n], xp: xp, button: n === 6 ? 'See my title ▶' : 'Back to the map',
@@ -184,6 +186,13 @@
         h('div', { cls: 'small selectable', text: t.note }), t.usernote ? h('div', { cls: 'callout selectable', text: '✍ ' + t.usernote }) : null,
         h('button', { cls: 'btn sm ghost', style: { marginTop: '6px' }, text: t.usernote ? 'Edit note' : 'Add note', on: { click: function () { G.Desk.journalNote(idx); setTimeout(function () { }, 0); } } })));
     });
+  };
+
+  // ---------- LEADERBOARD ----------
+  Main.leaderboard = function () {
+    clear(); music('map');
+    var root = h('div', { cls: 'screen' }); app.appendChild(root);
+    G.Leaderboard.screen(root, Main.map);
   };
 
   // ---------- CLOSET + BADGES ----------

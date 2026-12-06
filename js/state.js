@@ -121,7 +121,8 @@
       v: 2, xp: 0, coins: 0, cash: 10000, startCash: 10000, day: 0, prices: {}, optPositions: [],
       badges: {}, words: {}, chapters: {}, bosses: {}, outfits: { owned: {}, equip: {} },
       journal: [], trades: [],
-      stats: { trades: 0, wins: 0, streakA: 0, rr2: 0, stopsSaved: 0, pnl: 0, notes: 0 },
+      days: [], scoreHist: [], passed: {}, lbSeen: 0,
+      stats: { trades: 0, wins: 0, streakA: 0, bestStreakA: 0, bestStreakAt: 0, rr2: 0, stopsSaved: 0, pnl: 0, notes: 0 },
       settings: { mute: false, speed: 1, reduceMotion: false, musicOn: true, musicVol: 0.6 },
       finale: false, started: false, seen: {},
       skill: { quiz: {}, answers: [], grades: [], mini: [], hints: 0, tier: 0, history: [{ tier: 0, at: Date.now() }], struggle: 0, bad: 0, challenges: 0, ease: false }

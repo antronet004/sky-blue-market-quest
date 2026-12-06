@@ -240,6 +240,7 @@
       if (ST.d.trades.length > 300) ST.d.trades.shift();
       t.jIndex = ST.d.trades.length - 1;
       if (t.letter === 'A') st.streakA++; else st.streakA = 0;
+      if (st.streakA > (st.bestStreakA || 0)) { st.bestStreakA = st.streakA; st.bestStreakAt = Date.now(); }
       if (t.rr >= 2) st.rr2++;
       ST.badge('first_trade');
       if (t.why === 'stop' && t.pnl < 0 && Math.abs(t.pnl) <= t.riskUSD * 1.6 && t.hasStop) { st.stopsSaved++; ST.badge('stop_saver'); }
@@ -354,12 +355,13 @@
       if (pnl > 0 && S.closed.length) ST.badge('green_day');
       var chDone = S.ch && S.chAccepted && S.ch.check(S);
       if (chDone) { ST.addXP(S.ch.xp || 40); ST.badge('challenger'); ST.d.skill.challenges++; UI.confetti(120); }
+      var records = G.Leaderboard ? G.Leaderboard.recordDay(S, pnl) : [];
       ST.save();
       var result = null;
       if (S.cfg.win) result = S.cfg.win(S);
-      showSummary(pnl, chDone, result);
+      showSummary(pnl, chDone, result, records);
     }
-    function showSummary(pnl, chDone, result) {
+    function showSummary(pnl, chDone, result, records) {
       var gradeAvg = S.closed.length ? S.closed.reduce(function (a, t) { return a + t.score; }, 0) / S.closed.length : 0;
       var expr = (result ? (result.pass ? 'proud' : 'worried') : (pnl > S.startEq * 0.004 ? 'proud' : pnl < -S.startEq * 0.004 ? 'worried' : 'happy'));
       var node = h('div', {}, h('div', { cls: 'row', style: { alignItems: 'center' } },
@@ -378,6 +380,7 @@
         var worst = S.closed.slice().sort(function (a, b) { return a.score - b.score; })[0];
         node.appendChild(h('div', { cls: 'callout blue selectable' }, h('b', { text: 'Sky\'s note: ' }), worst.note));
       } else node.appendChild(h('div', { cls: 'callout selectable', text: 'No trades today, and that is a perfectly valid choice when you do not see a clear setup. "Waiting is a position," Grandma Pearl says.' }));
+      if (records && records.length) node.appendChild(h('div', { cls: 'callout pink selectable', text: '🏆 New personal record! ' + records.join(' · ') }));
       if (S.ch) node.appendChild(h('div', { cls: 'callout pink', text: chDone ? '🔥 Challenge Up complete! +' + (S.ch.xp || 40) + ' XP' : (S.chAccepted ? 'Challenge Up not met this time. Try again tomorrow!' : '') }));
       var acts = [];
       var finish = function (api) { var res = result || { pass: true, pnl: pnl }; res.pnl = pnl; res.session = S; D.stop(); if (S.cfg.onEnd) S.cfg.onEnd(res); else D.exit(); };

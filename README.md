@@ -14,6 +14,7 @@ Then open http://localhost:8765.
 ## What's inside
 - **6 chapters**: Lemonade Lane (stocks), Chart Canyon (candlesticks), Day Trade Docks (orders, stop-losses, 1% risk sizing), Mindset Mountain (trader psychology), Options Observatory (calls, puts, theta, payoff diagrams) and Boss Tower (Earnings Day, Flash Crash, Meme Mania).
 - **Live trading desk** with a simulated price engine, process-based trade grades, options chain, and Free Trade Mode.
+- **Leaderboard**: a local "Quest Ladder" where Sky Blue climbs past fun rival characters as her Quest Score grows, plus personal records, top trading days and a score-over-time chart. Everything stays on the device.
 - **Adaptive difficulty**: Beginner → Explorer → Challenger → Pro, based on quiz accuracy, trade grades and mini-game results. A Parent view sits in Settings behind a 3-second hold.
 
 See `DESIGN.md` for the full design.
