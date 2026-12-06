@@ -166,7 +166,7 @@
       if (G.UI && G.UI.floatXP) G.UI.floatXP(n, why);
       var after = S.level().idx;
       if (after > before && G.UI) {
-        G.UI.sfx('win'); G.UI.confetti();
+        G.UI.sfx('levelup'); G.UI.confetti();
         G.UI.toast('Level up! You are now ' + G.LEVELS[after].n + '!', 'good');
       }
       S.save();
@@ -174,7 +174,7 @@
     badge: function (id) {
       if (S.d.badges[id] || !G.BADGES[id]) return false;
       S.d.badges[id] = Date.now();
-      if (G.UI) { G.UI.toast(G.BADGES[id][1] + ' Badge: ' + G.BADGES[id][0] + '!', 'good'); G.UI.sfx('win'); }
+      if (G.UI) { G.UI.toast(G.BADGES[id][1] + ' Badge: ' + G.BADGES[id][0] + '!', 'good'); setTimeout(function () { G.UI.sfx('badge'); }, 700); }
       S.save(); return true;
     },
     learn: function (words) {

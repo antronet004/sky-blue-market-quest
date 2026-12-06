@@ -98,9 +98,9 @@
     if (intro && !cfg.noIntro) {
       showMood('excited', intro, 8000);
     }
-    UI.sfx('whoosh');
+    UI.sfx(cfg.brief ? 'whoosh' : 'bell');
     if (cfg.brief) {
-      UI.modal({ title: cfg.title, html: cfg.brief, dismiss: false, actions: [{ label: 'Open the bell!', cls: 'pink', onClick: function () { S.paused = false; startTimer(); render(); } }] });
+      UI.modal({ title: cfg.title, html: cfg.brief, dismiss: false, actions: [{ label: 'Open the bell!', cls: 'pink', onClick: function () { S.paused = false; UI.sfx('bell'); startTimer(); render(); } }] });
     } else { S.paused = false; startTimer(); }
     return S;
 
@@ -206,7 +206,7 @@
       var lot = newLot(o.sym, o.side, o.qty, price, o.stop, o.tp, o.reason);
       if (o.side === 1) S.cash -= price * o.qty; else S.cash += price * o.qty;
       S.lots.push(lot); S.tickets++;
-      UI.sfx('cha');
+      UI.sfx(o.limit ? 'fill' : (o.side === 1 ? 'buy' : 'short'));
       UI.toast((o.side === 1 ? 'Bought ' : 'Shorted ') + o.qty + ' ' + o.sym + ' @ ' + fmt.usd(price), 'info');
       checkGoals(); render();
     }
@@ -248,7 +248,9 @@
       if (t.kind === 'option') ST.badge('option_rookie');
       if (S.xpTrades < 12) { S.xpTrades++; ST.addXP({ A: 25, B: 15, C: 8, D: 3, F: 1 }[t.letter]); }
       var sk = G.Skill.tradeGrade(t.score);
-      UI.sfx(t.pnl >= 0 ? 'cha' : 'lose');
+      if (t.why !== 'bell' && t.why !== 'expiry') UI.sfx(t.why === 'target' ? 'target' : t.why === 'stop' && t.pnl < 0 ? 'stop' : t.pnl >= (t.eq0 || 10000) * 0.01 ? 'bigwin' : t.pnl >= 0 ? 'profit' : 'loss');
+      else if (t.why === 'expiry' && t.pnl < 0) UI.sfx('expire');
+      if (t.letter === 'A') setTimeout(function () { UI.sfx('gradeA'); }, 650);
       UI.toast('Trade closed: ' + t.label + ' ' + fmt.sgn(t.pnl) + '  Grade ' + t.letter, t.pnl >= 0 ? 'good' : 'bad', 4500);
       showMood(t.letter === 'A' ? 'proud' : t.pnl >= 0 ? 'happy' : 'worried', t.note.split('. ')[0] + '.', 8000);
       if (t.pnl > 0 && t.letter === 'A') { UI.confetti(60); }
@@ -307,7 +309,7 @@
         if (T.type === 'market') fillOrder(o, T.side === 1 ? q.ask : q.bid);
         else {
           if ((T.side === 1 && o.limit >= q.ask) || (T.side === -1 && o.limit <= q.bid)) { fillOrder(o, T.side === 1 ? q.ask : q.bid); }
-          else { S.orders.push(o); o.id = S.nid++; UI.sfx('blip'); toast('Limit order placed. It fills only if price comes to you.'); render(); }
+          else { S.orders.push(o); o.id = S.nid++; UI.sfx('order'); toast('Limit order placed. It fills only if price comes to you.'); render(); }
         }
         S.T.qty = ''; if (S.P.coach >= 2) S.T.stop = S.T.tp = ''; applyTicket();
       };
@@ -329,7 +331,7 @@
       if (tpP && tpP <= oq.ask) return warn('Option target must be ABOVE what you paid.');
       S.cash -= cost;
       S.opts.push({ id: S.nid++, sym: sym, type: sel.type, K: sel.K, exp: exp, qty: n, prem: oq.ask, m: S.m, day: S.dayIdx, stopPrem: stopP, tpPrem: tpP, reason: S.OT.reason, eq0: equity() + cost });
-      UI.sfx('cha'); UI.toast('Bought ' + n + ' ' + sym + ' $' + sel.K + (sel.type === 'C' ? ' Call' : ' Put') + ' for ' + fmt.usd(cost), 'info');
+      UI.sfx('option'); UI.toast('Bought ' + n + ' ' + sym + ' $' + sel.K + (sel.type === 'C' ? ' Call' : ' Put') + ' for ' + fmt.usd(cost), 'info');
       ST.save(); checkGoals(); render();
     }
 
@@ -338,6 +340,7 @@
       if (S.ended) return; S.ended = true; clearInterval(S.timer);
       S.m = 390;
       S.orders = [];
+      UI.sfx('bell');
       S.lots.slice().forEach(function (l) { var q = quote(l.sym); closeLot(l, l.side === 1 ? q.bid : q.ask, 'bell'); });
       S.opts.slice().forEach(function (o) {
         var q = optQuote(o), spot = M.mid(S.day, o.sym, 390);

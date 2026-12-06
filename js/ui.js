@@ -59,6 +59,18 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
   }
+  // filtered noise burst (drums, register drawer, shimmer)
+  var noiseBuf = null;
+  function noise(t0, dur, vol, freq, type) {
+    var c = ac(); if (!c) return;
+    if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 0.6, c.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + t0;
+    src.buffer = noiseBuf; f.type = type || 'bandpass'; f.frequency.value = freq || 3000; f.Q.value = 0.9;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t); src.stop(t + dur + 0.05);
+  }
+  function coin(t0, v) { tone(1976, t0, 0.07, 'square', 0.05 * (v || 1)); tone(2637, t0 + 0.06, 0.28, 'triangle', 0.07 * (v || 1)); }
+  function chime(t0, f, v) { tone(f, t0, 0.5, 'sine', 0.09 * (v || 1)); tone(f * 2.01, t0, 0.35, 'sine', 0.03 * (v || 1)); }
   UI.sfx = function (name) {
     if (G.State.d.settings.mute) return;
     if (G.Music) G.Music.duck();
@@ -72,6 +84,23 @@
         case 'lose': tone(330, 0, .18, 'sawtooth', .07, 200); tone(220, .15, .3, 'sawtooth', .07, 120); break;
         case 'right': tone(784, 0, .1, 'triangle', .1); tone(1175, .09, .18, 'triangle', .1); break;
         case 'wrong': tone(240, 0, .22, 'square', .06, 160); break;
+        // ---- trading desk ----
+        case 'buy': tone(392, 0, .06, 'triangle', .1); tone(587, .06, .1, 'triangle', .1); noise(0, .05, .05, 1800); coin(.12, .8); break;
+        case 'short': tone(587, 0, .06, 'triangle', .1); tone(392, .06, .12, 'triangle', .1); noise(0, .05, .05, 1200); break;
+        case 'order': tone(880, 0, .04, 'sine', .07); tone(660, .12, .05, 'sine', .06); break; // limit order waiting: tick-tock
+        case 'fill': chime(0, 1319, .9); coin(.08, .7); break; // limit order filled
+        case 'option': tone(700, 0, .25, 'sine', .05, 1800); noise(0, .3, .03, 6000, 'highpass'); chime(.18, 1568, .8); chime(.26, 2093, .6); break;
+        case 'profit': coin(0); coin(.11, .8); break;
+        case 'target': noise(0, .08, .09, 900); tone(160, 0, .08, 'square', .05); chime(.08, 2093); chime(.08, 2637, .7); coin(.22); coin(.32, .8); coin(.42, .6); break; // cha-ching register
+        case 'bigwin': [0, .07, .14, .21, .28, .35, .42, .5].forEach(function (d, k) { coin(d, 1 - k * .08); }); chime(.55, 1568); chime(.62, 2093); break;
+        case 'stop': tone(220, 0, .12, 'sine', .14, 140); noise(0, .09, .06, 500, 'lowpass'); tone(523, .1, .16, 'triangle', .07); break; // shield thunk: the stop protected you
+        case 'loss': tone(392, 0, .16, 'triangle', .07, 330); tone(311, .15, .26, 'triangle', .07, 262); break; // gentle, not punishing
+        case 'expire': tone(600, 0, .4, 'sine', .05, 150); noise(0, .35, .02, 2500); break; // fizzle
+        case 'bell': [0, .32, .64].forEach(function (d) { chime(d, 1175, 1.1); tone(1175 * 2.76, d, .25, 'sine', .015); }); break; // opening/closing bell
+        case 'gradeA': chime(0, 1760, .7); chime(.09, 2349, .6); noise(.05, .3, .02, 8000, 'highpass'); break;
+        // ---- rewards ----
+        case 'badge': [523, 659, 784, 1047, 1319].forEach(function (f, k) { chime(k * .07, f, .9); }); noise(.3, .6, .025, 9000, 'highpass'); tone(2093, .42, .6, 'sine', .05); break;
+        case 'levelup': [392, 494, 587, 784].forEach(function (f, k) { tone(f, k * .08, .1, 'square', .06); }); tone(988, .32, .4, 'triangle', .1); chime(.34, 1976, .6); break;
         default: tone(500, 0, .06, 'sine', .06);
       }
     } catch (e) { /* audio blocked */ }
