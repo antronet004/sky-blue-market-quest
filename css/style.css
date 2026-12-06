@@ -298,7 +298,9 @@ table.tbl tr.sel td{background:#fff6dc}
 .dialog.noport{display:block;max-width:900px}
 .dialog.noport .bubble:before{display:none}
 .dialog.noport .bubble{min-height:104px}
-@media (max-width:560px){.sayscene{aspect-ratio:16/11;border-radius:20px;margin-bottom:10px}.sc-cast{height:74%}.dialog.noport{display:block}}
+@media (max-width:560px){.sayscene{aspect-ratio:16/11;border-radius:20px;margin-bottom:10px}.sc-cast{height:72%}.dialog.noport{display:block}
+  /* phone: only the speaker stands in the scene, so the backdrop stays visible */
+  .sc-char.dim,.sc-char.idle{display:none}.sc-char{margin:0}.sc-char.on{transform:none}}
 @media (max-height:600px) and (orientation:landscape){.sayscene{max-height:40vh}}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
